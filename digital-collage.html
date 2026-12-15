@@ -12,51 +12,54 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <style>
-        /* 真正的横向自然分布 3 列瀑布流网格 */
-        .true-masonry {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 28px;
-            width: 76%;
-            max-width: 1120px;
-            margin: 0 auto;
-        }
 
-        .masonry-col {
-            flex: 1;
-            display: flex;
+<style>
+    /* 作品展示：扩大网格宽度 */
+    .true-masonry {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 28px;
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+    .masonry-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 50px;
+        min-width: 0;
+    }
+
+    .masonry-col .archive-item {
+        display: block;
+        margin: 0;
+        text-decoration: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .masonry-col .archive-item img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: none;
+    }
+
+    .masonry-col .archive-item:hover {
+        opacity: 0.75;
+    }
+
+    @media (max-width: 700px) {
+        .true-masonry {
+            width: 100%;
             flex-direction: column;
             gap: 50px;
-            min-width: 0;
         }
+    }
+</style>
 
-        .masonry-col .archive-item {
-            display: block;
-            margin: 0;
-            text-decoration: none;
-            transition: opacity 0.25s ease;
-        }
-
-        .masonry-col .archive-item img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .masonry-col .archive-item:hover {
-            opacity: 0.75;
-        }
-
-        @media (max-width: 700px) {
-            .true-masonry {
-                width: 100%;
-                flex-direction: column;
-                gap: 50px;
-            }
-        }
-    </style>
 
 </head>
 
