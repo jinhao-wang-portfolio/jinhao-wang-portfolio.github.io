@@ -389,6 +389,36 @@ image.src =
         work.image
     );
 
+    /* ==========================================
+   PRELOAD PREVIOUS AND NEXT ARTWORKS
+   提前加载前后两幅作品
+   ========================================== */
+
+function preloadWork(index) {
+
+    const preloadImage = new Image();
+
+    const preloadWorkData = works[index];
+
+    preloadImage.src = encodeURI(
+        "images/版画/" +
+        preloadWorkData.year +
+        "/" +
+        preloadWorkData.image
+    );
+
+}
+
+
+/* 当前作品加载完成后，再预加载相邻作品 */
+
+image.addEventListener("load", function() {
+
+    preloadWork(previousIndex);
+
+    preloadWork(nextIndex);
+
+});
 
 image.alt =
     work.image;
