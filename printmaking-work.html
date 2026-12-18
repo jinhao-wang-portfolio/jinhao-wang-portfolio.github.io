@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Untitled — Jinhao Wang</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+
+        /* ==========================================
+           LIGHTBOX — FROSTED FLOAT
+           沿用 PAINTING 详情页的灯箱样式
+           ========================================== */
+
+        .work-detail-image img {
+            cursor: zoom-in;
+        }
+
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+
+            background: rgba(238, 238, 238, 0.82);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            z-index: 1000;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+
+            cursor: zoom-out;
+        }
+
+        .lightbox-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .lightbox-image {
+            max-width: 90vw;
+            max-height: 90vh;
+
+            width: auto;
+            height: auto;
+
+            object-fit: contain;
+            user-select: none;
+
+            cursor: zoom-out;
+
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+
+            transform: scale(0.96);
+
+            transition:
+                transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .lightbox-overlay.active .lightbox-image {
+            transform: scale(1);
+        }
+
+        .lightbox-close {
+            position: absolute;
+
+            top: 24px;
+            right: 28px;
+
+            width: 32px;
+            height: 32px;
+
+            border-radius: 50%;
+
+            background: rgba(0, 0, 0, 0.05);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            color: #111111;
+
+            font-size: 18px;
+            line-height: 1;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: scale(1.05);
+        }
+
+    </style>
+
+</head>
+
+
+<body class="work-detail-page">
+
+
+<header class="site-header">
+
+    <nav>
+
+        <a href="index.html">HOME</a>
+
+        <a href="works.html">WORKS</a>
+
+        <a href="about.html">ABOUT</a>
+
+    </nav>
+
+</header>
+
+
+
+<main class="work-detail">
+
+
+    <!-- PREVIOUS WORK -->
+
+    <a
+        id="prev-work"
+        class="work-arrow work-arrow-left"
+        href="#"
+        aria-label="Previous work"
+    >
+        ←
+    </a>
+
+
+
+    <!-- WORK INFORMATION -->
+
+    <section class="work-info">
+
+        <h1 id="work-title">
+            UNTITLED
+        </h1>
+
+        <p id="work-year">
+            2026
+        </p>
+
+        <p id="work-size">
+            15×21cm
+        </p>
+
+        <p id="work-medium">
+            纸，油墨
+        </p>
+
+    </section>
+
+
+
+    <!-- FULL-SIZE ARTWORK IMAGE -->
+
+    <section class="work-detail-image">
+
+        <img
+            id="detail-image"
+            src=""
+            alt=""
+        >
+
+    </section>
+
+
+
+    <!-- NEXT WORK -->
+
+    <a
+        id="next-work"
+        class="work-arrow work-arrow-right"
+        href="#"
+        aria-label="Next work"
+    >
+        →
+    </a>
+
+
+
+    <!-- BACK TO ARCHIVE -->
+
+    <a
+        class="work-back"
+        href="printmaking.html"
+    >
+        ← BACK TO PRINTMAKING
+    </a>
+
+
+</main>
+
+
+
+<!-- LIGHTBOX -->
+
+<div id="lightbox-overlay" class="lightbox-overlay" aria-hidden="true">
+
+    <div
+        id="lightbox-close"
+        class="lightbox-close"
+        title="Close"
+    >
+        ✕
+    </div>
+
+    <img
+        id="lightbox-img"
+        class="lightbox-image"
+        src=""
+        alt="Enlarged artwork"
+    >
+
+</div>
+
+
+
+<script>
+
+
+/* ==========================================
+   PRINTMAKING WORK DATA
+   编号按 1—44 自然数字顺序排列
+   ========================================== */
+
+const works = Array.from({ length: 44 }, (_, index) => ({
+
+    year: "2026",
+
+    image: `2026 15×21cm 纸，油墨 (${index + 1}).jpg`
+
+}));
+
+
+
+/* ==========================================
+   GET CURRENT WORK INDEX
+   ========================================== */
+
+const params =
+    new URLSearchParams(window.location.search);
+
+
+let current =
+    parseInt(params.get("id"), 10);
+
+
+/* 没有 id 时默认第一件 */
+
+if (Number.isNaN(current)) {
+
+    current = 0;
+
+}
+
+
+/* 防止编号超出范围 */
+
+if (current < 0 || current >= works.length) {
+
+    current = 0;
+
+}
+
+
+
+/* ==========================================
+   PAGE ELEMENTS
+   ========================================== */
+
+const image =
+    document.getElementById("detail-image");
+
+const title =
+    document.getElementById("work-title");
+
+const year =
+    document.getElementById("work-year");
+
+const size =
+    document.getElementById("work-size");
+
+const medium =
+    document.getElementById("work-medium");
+
+const prev =
+    document.getElementById("prev-work");
+
+const next =
+    document.getElementById("next-work");
+
+
+
+/* ==========================================
+   CURRENT WORK
+   ========================================== */
+
+const work =
+    works[current];
+
+
+
+/* ==========================================
+   EXTRACT SIZE AND MEDIUM FROM FILE NAME
+   ========================================== */
+
+let information =
+    work.image.replace(/\.[^/.]+$/, "");
+
+
+/* 去掉最前面的年份 */
+
+information =
+    information.replace(/^\d{4}\s+/, "");
+
+
+/* 去掉末尾的编号 */
+
+information =
+    information.replace(/\s*\(\d+\)$/, "");
+
+
+/* 尺寸 */
+
+const sizeMatch =
+    information.match(/^(\S+)/);
+
+
+/* 材料 */
+
+let dimensions = "";
+
+let materials = "";
+
+
+if (sizeMatch) {
+
+    dimensions =
+        sizeMatch[1];
+
+    materials =
+        information
+            .substring(dimensions.length)
+            .trim();
+
+}
+
+
+
+/* ==========================================
+   UPDATE PAGE
+   ========================================== */
+
+/* 高清原图路径 */
+
+image.src =
+    encodeURI(
+        "images/版画/" +
+        work.year +
+        "/" +
+        work.image
+    );
+
+
+image.alt =
+    work.image;
+
+
+title.textContent =
+    "UNTITLED";
+
+
+year.textContent =
+    work.year;
+
+
+size.textContent =
+    dimensions;
+
+
+medium.textContent =
+    materials;
+
+
+
+/* ==========================================
+   PREVIOUS / NEXT NAVIGATION
+   ========================================== */
+
+const previousIndex =
+    (current - 1 + works.length) %
+    works.length;
+
+
+const nextIndex =
+    (current + 1) %
+    works.length;
+
+
+prev.href =
+    "printmaking-work.html?id=" +
+    previousIndex;
+
+
+next.href =
+    "printmaking-work.html?id=" +
+    nextIndex;
+
+
+
+/* ==========================================
+   BROWSER TITLE
+   ========================================== */
+
+document.title =
+    "UNTITLED — Jinhao Wang";
+
+
+
+/* ==========================================
+   LIGHTBOX INTERACTION
+   ========================================== */
+
+const lightboxOverlay =
+    document.getElementById("lightbox-overlay");
+
+const lightboxImg =
+    document.getElementById("lightbox-img");
+
+const lightboxClose =
+    document.getElementById("lightbox-close");
+
+
+function openLightbox() {
+
+    lightboxImg.src = image.src;
+
+    lightboxImg.alt = image.alt;
+
+    lightboxOverlay.classList.add("active");
+
+}
+
+
+function closeLightbox() {
+
+    lightboxOverlay.classList.remove("active");
+
+}
+
+
+/* 点击画作图片放大 */
+
+image.addEventListener(
+    "click",
+    openLightbox
+);
+
+
+/* 点击关闭按钮 */
+
+lightboxClose.addEventListener(
+    "click",
+    closeLightbox
+);
+
+
+/* 点击背景或放大图片关闭 */
+
+lightboxOverlay.addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            event.target === lightboxOverlay ||
+            event.target === lightboxImg
+        ) {
+
+            closeLightbox();
+
+        }
+
+    }
+);
+
+
+
+/* ==========================================
+   KEYBOARD CONTROL
+
+   ← Previous
+   → Next
+   Escape Close Lightbox
+   ========================================== */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        /* Esc 关闭灯箱 */
+
+        if (
+            event.key === "Escape" &&
+            lightboxOverlay.classList.contains("active")
+        ) {
+
+            closeLightbox();
+
+            return;
+
+        }
+
+
+        /* 灯箱关闭时才允许切换作品 */
+
+        if (!lightboxOverlay.classList.contains("active")) {
+
+            if (event.key === "ArrowLeft") {
+
+                window.location.href =
+                    "printmaking-work.html?id=" +
+                    previousIndex;
+
+            }
+
+
+            if (event.key === "ArrowRight") {
+
+                window.location.href =
+                    "printmaking-work.html?id=" +
+                    nextIndex;
+
+            }
+
+        }
+
+    }
+);
+
+
+</script>
+
+
+</body>
+
+</html>
