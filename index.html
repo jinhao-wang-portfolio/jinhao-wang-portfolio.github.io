@@ -10,7 +10,6 @@
 
     <title>Jinhao Wang</title>
 
-    <!-- 方案 C：解密档案旧铅字库 (Noto Serif SC) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -18,12 +17,86 @@
     <link rel="stylesheet" href="style.css?v=11">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
+    <style>
+
+        /* ========================================
+           SELECTED WORKS
+           ======================================== */
+
+        .selected-works {
+            width: 100%;
+            padding: 80px 6vw 120px;
+            background: #f2f2f2;
+        }
+
+        .selected-works h2 {
+            margin: 0 0 65px;
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        .selected-works-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 28px;
+            row-gap: 65px;
+            width: 100%;
+        }
+
+        .selected-work-item {
+            display: block;
+            min-width: 0;
+            text-decoration: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .selected-work-item img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .selected-work-item:hover {
+            opacity: 0.75;
+        }
+
+        .selected-works-loading {
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 700px) {
+
+            .selected-works {
+                padding: 45px 20px 80px;
+            }
+
+            .selected-works h2 {
+                margin-bottom: 35px;
+                font-size: 20px;
+            }
+
+            .selected-works-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 14px;
+                row-gap: 35px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
 
 <body>
 
-    <!-- 方案 C 定制：4.0px 粗粝炭棒石墨滤镜 -->
+    <!-- ========================================
+         ORIGINAL TEXTURE FILTER
+         ======================================== -->
+
     <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
         <filter id="pencil-texture">
             <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" result="noise" />
@@ -31,6 +104,7 @@
             <feComposite in="displaced" in2="noise" operator="arithmetic" k1="0.25" k2="0.8" k3="0" k4="0" />
         </filter>
     </svg>
+
 
     <!-- ========================================
          SITE NAVIGATION
@@ -48,14 +122,13 @@
 
 
     <!-- ========================================
-         HOME PAGE (HERO)
+         HOME PAGE (ORIGINAL HERO)
          ======================================== -->
 
     <main class="home">
 
         <section class="hero">
 
-            <!-- Hero Image -->
             <div class="hero-image">
                 <img
                     src="images/digital collage/home-hero-small.jpg"
@@ -63,13 +136,15 @@
                 >
             </div>
 
-            <!-- Hero Text -->
             <div class="hero-text">
+
                 <h1>Jinhao Wang</h1>
+
                 <p>
                     于我而言，创作就是吃什么拉什么的过程，<br>
                     它应该日常化，应该关注我们摄入了什么。
                 </p>
+
             </div>
 
         </section>
@@ -78,20 +153,260 @@
 
 
     <!-- ========================================
+         SELECTED WORKS
+         ======================================== -->
+
+    <section class="selected-works">
+
+        <h2>SELECTED WORKS</h2>
+
+        <div
+            id="selected-works-grid"
+            class="selected-works-grid"
+        >
+
+            <p class="selected-works-loading">
+                Loading works...
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         RANDOM SELECTED WORKS
+         从三个分类页面自动读取作品
+         ======================================== -->
+
+    <script>
+
+        async function loadSelectedWorks() {
+
+            const grid =
+                document.getElementById("selected-works-grid");
+
+            const categoryPages = [
+                "digital-collage.html",
+                "painting.html",
+                "printmaking.html"
+            ];
+
+
+            /* ========================================
+               LOAD CATEGORY PAGE
+               ======================================== */
+
+            function loadCategoryWorks(page) {
+
+                return new Promise((resolve, reject) => {
+
+                    const iframe = document.createElement("iframe");
+
+                    iframe.style.position = "fixed";
+                    iframe.style.left = "-10000px";
+                    iframe.style.top = "0";
+                    iframe.style.width = "1px";
+                    iframe.style.height = "1px";
+                    iframe.style.border = "0";
+
+                    iframe.onload = () => {
+
+                        try {
+
+                            const doc = iframe.contentDocument;
+
+                            const items = Array.from(
+                                doc.querySelectorAll(
+                                    ".archive-item"
+                                )
+                            );
+
+                            const works = items.map(link => {
+
+                                const image = link.querySelector("img");
+
+                                return {
+                                    href: link.getAttribute("href"),
+                                    image: image.getAttribute("src"),
+                                    alt: image.alt
+                                };
+
+                            }).filter(work => work.href && work.image);
+
+                            iframe.remove();
+
+                            resolve(works);
+
+                        } catch (error) {
+
+                            iframe.remove();
+                            reject(error);
+
+                        }
+
+                    };
+
+                    iframe.onerror = () => {
+
+                        iframe.remove();
+
+                        reject(
+                            new Error("Unable to load " + page)
+                        );
+
+                    };
+
+                    iframe.src = page;
+
+                    document.body.appendChild(iframe);
+
+                });
+
+            }
+
+
+            /* ========================================
+               RANDOM SHUFFLE
+               ======================================== */
+
+            function shuffle(array) {
+
+                const result = [...array];
+
+                for (let i = result.length - 1; i > 0; i--) {
+
+                    const j = Math.floor(
+                        Math.random() * (i + 1)
+                    );
+
+                    [result[i], result[j]] =
+                        [result[j], result[i]];
+
+                }
+
+                return result;
+
+            }
+
+
+            /* ========================================
+               GET ALL WORKS
+               ======================================== */
+
+            try {
+
+                const categoryResults = await Promise.all(
+                    categoryPages.map(loadCategoryWorks)
+                );
+
+                const allWorks = categoryResults.flat();
+
+                if (allWorks.length < 8) {
+                    throw new Error("Not enough works available.");
+                }
+
+
+                /* 每次页面加载随机抽取 8 件 */
+
+                const selectedWorks =
+                    shuffle(allWorks).slice(0, 8);
+
+
+                /* ========================================
+                   DISPLAY SELECTED WORKS
+                   ======================================== */
+
+                grid.innerHTML = "";
+
+                selectedWorks.forEach(work => {
+
+                    const link =
+                        document.createElement("a");
+
+                    link.className =
+                        "selected-work-item";
+
+                    link.href =
+                        work.href;
+
+
+                    const image =
+                        document.createElement("img");
+
+                    image.src =
+                        work.image;
+
+                    image.alt =
+                        work.alt;
+
+                    image.loading =
+                        "lazy";
+
+                    image.decoding =
+                        "async";
+
+
+                    link.appendChild(image);
+
+                    grid.appendChild(link);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Selected Works Error:",
+                    error
+                );
+
+                grid.innerHTML = "";
+
+                const message =
+                    document.createElement("p");
+
+                message.textContent =
+                    "Unable to load selected works.";
+
+                grid.appendChild(message);
+
+            }
+
+        }
+
+
+        /* 页面加载时只执行一次 */
+
+        loadSelectedWorks();
+
+    </script>
+
+
+    <!-- ========================================
          SMART SLIDE HEADER SCRIPT
          ======================================== -->
 
     <script>
-        const header = document.querySelector(".site-header");
-        let lastScrollY = window.pageYOffset;
+
+        const header =
+            document.querySelector(".site-header");
+
+        let lastScrollY =
+            window.pageYOffset;
 
         window.addEventListener("scroll", () => {
-            const currentScrollY = window.pageYOffset;
+
+            const currentScrollY =
+                window.pageYOffset;
 
             if (currentScrollY <= 80) {
+
                 header.classList.remove("header-hidden");
+
                 lastScrollY = currentScrollY;
+
                 return;
+
             }
 
             if (Math.abs(currentScrollY - lastScrollY) < 10) {
@@ -99,13 +414,19 @@
             }
 
             if (currentScrollY > lastScrollY) {
+
                 header.classList.add("header-hidden");
+
             } else {
+
                 header.classList.remove("header-hidden");
+
             }
 
             lastScrollY = currentScrollY;
+
         }, { passive: true });
+
     </script>
 
 </body>
