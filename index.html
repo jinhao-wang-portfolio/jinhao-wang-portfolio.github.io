@@ -85,6 +85,23 @@
             }
 
         }
+        /* 桌面端：限制精选作品区域宽度 */
+@media (min-width: 701px) {
+    .selected-works-grid {
+        width: 88%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* 手机端：保持原来的布局 */
+@media (max-width: 700px) {
+    .selected-works-grid {
+        width: 100%;
+        max-width: none;
+    }
+}
 
     </style>
 
