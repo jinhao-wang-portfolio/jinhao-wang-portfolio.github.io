@@ -168,7 +168,8 @@ a {
     text-decoration: none;
     font-size: 18px;
     font-weight: 400;
-    transition: opacity 0.2s ease;
+    transition: transform 0.25s ease;
+    transform-origin: left center;
 }
 
 .project-link:last-child {
@@ -176,7 +177,7 @@ a {
 }
 
 .project-link:hover {
-    opacity: 0.5;
+    transform: scale(1.015);
 }
 
 .project-link span:last-child {
@@ -221,8 +222,13 @@ a {
     white-space: nowrap;
 }
 
+#sort-button {
+    transition: transform 0.25s ease;
+    transform-origin: center;
+}
+
 #sort-button:hover {
-    opacity: 0.5;
+    transform: scale(1.04);
 }
 
 
@@ -254,7 +260,7 @@ a {
     align-items: center;
     margin: 0;
     text-decoration: none;
-    transition: opacity 0.25s ease;
+    transition: transform 0.25s ease;
 }
 
 .masonry-col .archive-item img {
@@ -264,10 +270,11 @@ a {
     height: auto;
     max-height: 520px;     /* 封顶高度：竖长画作在此止步，宽度按原比例等比收窄 */
     object-fit: contain;
+    transition: transform 0.3s ease;
 }
 
-.masonry-col .archive-item:hover {
-    opacity: 0.75;
+.masonry-col .archive-item:hover img {
+    transform: scale(1.03);
 }
 
 
@@ -368,11 +375,12 @@ a {
     font-size: 14px;
     font-weight: 400;
     line-height: 1.4;
-    transition: opacity 0.2s ease;
+    transition: transform 0.25s ease;
+    transform-origin: left center;
 }
 
 .work-back:hover {
-    opacity: 0.5;
+    transform: scale(1.04);
 }
 
 
@@ -854,4 +862,26 @@ a {
         bottom: 20px;
         font-size: 13px;
     }
+}
+
+
+/* =========================================================
+   HOVER INTERACTION — SUBTLE SCALE, NO FADE
+   ========================================================= */
+
+/* 图片链接悬停时轻微放大，不改变图片颜色或透明度 */
+a img {
+    transition: transform 0.3s ease;
+}
+
+a:hover img {
+    transform: scale(1.03);
+    opacity: 1;
+    filter: none;
+}
+
+/* 避免悬停放大时图片被裁切 */
+.archive-item,
+.selected-work-item {
+    overflow: visible;
 }
